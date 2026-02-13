@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Controle de Estoque</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="container">
+            <h1>📦 Sistema de Controle de Estoque</h1>
+            <p>Gestão completa de mercadorias</p>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="nav">
+        <div class="container">
+            <button class="nav-btn active" onclick="mostrarSecao('produtos')">📋 Produtos</button>
+            <button class="nav-btn" onclick="mostrarSecao('adicionar')">➕ Adicionar</button>
+            <button class="nav-btn" onclick="mostrarSecao('clientes')">👥 Clientes</button>
+            <button class="nav-btn" onclick="mostrarSecao('vendas')">💰 Vendas</button>
+            <button class="nav-btn" onclick="mostrarSecao('relatorios')">📊 Relatórios</button>
+            <button class="nav-btn" onclick="mostrarSecao('movimento')">🔄 Movimentação</button>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        
+        <!-- SEÇÃO: LISTA DE PRODUTOS -->
+        <section id="secao-produtos" class="secao active">
+            <div class="secao-header">
+                <h2>Lista de Produtos</h2>
+                <div class="filtros">
+                    <input type="text" id="busca-produto" placeholder="🔍 Buscar produto..." onkeyup="filtrarProdutos()">
+                    <select id="filtro-categoria" onchange="filtrarProdutos()">
+                        <option value="">Todas as categorias</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table" id="tabela-produtos">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nome</th>
+                            <th>Categoria</th>
+                            <th>Qtde</th>
+                            <th>Preço Custo</th>
+                            <th>Preço Venda</th>
+                            <th>Margem</th>
+                            <th>Validade</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-produtos">
+                        <tr>
+                            <td colspan="9" class="text-center">Carregando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: ADICIONAR PRODUTO -->
+        <section id="secao-adicionar" class="secao">
+            <h2>➕ Adicionar Novo Produto</h2>
+            
+            <form id="form-adicionar" class="form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="codigo">Código *</label>
+                        <input type="text" id="codigo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nome">Nome do Produto *</label>
+                        <input type="text" id="nome" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="categoria">Categoria *</label>
+                        <input type="text" id="categoria" list="categorias-list" required>
+                        <datalist id="categorias-list"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantidade">Quantidade *</label>
+                        <input type="number" id="quantidade" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="preco-custo">Preço de Custo (R$) *</label>
+                        <input type="number" id="preco-custo" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="preco-venda">Preço de Venda (R$) *</label>
+                        <input type="number" id="preco-venda" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="validade">Data de Validade (opcional)</label>
+                        <input type="date" id="validade">
+                    </div>
+                    <div class="form-group">
+                        <label for="transportadora">Transportadora (opcional)</label>
+                        <input type="text" id="transportadora" placeholder="Ex: Correios, Jadlog, Total Express...">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Adicionar Produto</button>
+                    <button type="reset" class="btn btn-secondary">Limpar</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- SEÇÃO: CLIENTES -->
+        <section id="secao-clientes" class="secao">
+            <div class="secao-header">
+                <h2>👥 Clientes</h2>
+                <button class="btn btn-primary" onclick="abrirModalCliente()">➕ Novo Cliente</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>CPF/CNPJ</th>
+                            <th>Telefone</th>
+                            <th>Email</th>
+                            <th>Cidade</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-clientes">
+                        <tr>
+                            <td colspan="6" class="text-center">Carregando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: VENDAS -->
+        <section id="secao-vendas" class="secao">
+            <div class="secao-header">
+                <h2>💰 Vendas</h2>
+                <button class="btn btn-success" onclick="abrirModalVenda()">➕ Nova Venda</button>
+            </div>
+
+            <div class="filtros mb-20">
+                <input type="date" id="filtro-data-inicio">
+                <input type="date" id="filtro-data-fim">
+                <button class="btn btn-info" onclick="filtrarVendas()">Filtrar por Período</button>
+                <input type="month" id="filtro-mes" placeholder="Selecione o mês">
+                <button class="btn btn-success" onclick="filtrarVendasMes()">📅 Filtrar por Mês</button>
+                <button class="btn btn-secondary" onclick="limparFiltroVendas()">Limpar</button>
+            </div>
+
+            <div class="stats-grid mb-20" id="stats-vendas">
+                <div class="stat-card">
+                    <h3>Total de Vendas</h3>
+                    <p id="stat-total-vendas">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Valor Total</h3>
+                    <p id="stat-valor-total">R$ 0,00</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Ticket Médio</h3>
+                    <p id="stat-ticket-medio">R$ 0,00</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Cliente</th>
+                            <th>Valor Total</th>
+                            <th>Forma Pagamento</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-vendas">
+                        <tr>
+                            <td colspan="5" class="text-center">Carregando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: RELATÓRIOS -->
+        <section id="secao-relatorios" class="secao">
+            <h2>📊 Relatórios</h2>
+            
+            <div class="relatorios-menu">
+                <button class="btn btn-info" onclick="mostrarRelatorio('financeiro')">💰 Financeiro</button>
+                <button class="btn btn-warning" onclick="mostrarRelatorio('validades')">⚠️ Validades</button>
+                <button class="btn btn-danger" onclick="mostrarRelatorio('estoque-baixo')">📉 Estoque Baixo</button>
+                <button class="btn btn-success" onclick="mostrarRelatorio('categorias')">📂 Por Categoria</button>
+                <button class="btn btn-primary" onclick="mostrarRelatorio('compras-clientes')">👥 Compras por Cliente</button>
+            </div>
+
+            <div id="resultado-relatorio" class="relatorio-resultado"></div>
+        </section>
+
+        <!-- SEÇÃO: MOVIMENTAÇÃO -->
+        <section id="secao-movimento" class="secao">
+            <h2>🔄 Movimentação de Estoque</h2>
+            
+            <div class="form">
+                <div class="form-group">
+                    <label for="produto-movimento">Produto</label>
+                    <select id="produto-movimento" onchange="carregarInfoProduto()">
+                        <option value="">Selecione um produto...</option>
+                    </select>
+                </div>
+
+                <div id="info-produto" class="info-box" style="display: none;">
+                    <p><strong>Estoque atual:</strong> <span id="estoque-atual">0</span> unidades</p>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tipo-movimento">Tipo de Movimento</label>
+                        <select id="tipo-movimento">
+                            <option value="adicionar">➕ Entrada (Adicionar)</option>
+                            <option value="remover">➖ Saída (Remover)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="qtde-movimento">Quantidade</label>
+                        <input type="number" id="qtde-movimento" min="1" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="registrarMovimento()">Registrar Movimento</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- MODAL DE EDIÇÃO -->
+    <div id="modal-editar" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal()">&times;</span>
+            <h2>✏️ Editar Produto</h2>
+            
+            <form id="form-editar" class="form">
+                <input type="hidden" id="edit-id">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-codigo">Código</label>
+                        <input type="text" id="edit-codigo" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-nome">Nome</label>
+                        <input type="text" id="edit-nome" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-categoria">Categoria</label>
+                        <input type="text" id="edit-categoria" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-quantidade">Quantidade</label>
+                        <input type="number" id="edit-quantidade" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-preco-custo">Preço de Custo</label>
+                        <input type="number" id="edit-preco-custo" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-preco-venda">Preço de Venda</label>
+                        <input type="number" id="edit-preco-venda" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-validade">Validade</label>
+                        <input type="date" id="edit-validade">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-transportadora">Transportadora</label>
+                        <input type="text" id="edit-transportadora">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                    <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE CLIENTE -->
+    <div id="modal-cliente" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModalCliente()">&times;</span>
+            <h2 id="titulo-modal-cliente">➕ Novo Cliente</h2>
+            
+            <form id="form-cliente" class="form">
+                <input type="hidden" id="cliente-id">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cliente-nome">Nome *</label>
+                        <input type="text" id="cliente-nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cliente-cpf">CPF/CNPJ</label>
+                        <input type="text" id="cliente-cpf" maxlength="18" placeholder="000.000.000-00 ou 00.000.000/0000-00">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cliente-telefone">Telefone</label>
+                        <input type="tel" id="cliente-telefone" maxlength="15" placeholder="(00) 00000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label for="cliente-email">Email</label>
+                        <input type="email" id="cliente-email">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cliente-endereco">Endereço</label>
+                    <input type="text" id="cliente-endereco">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cliente-cidade">Cidade</label>
+                        <input type="text" id="cliente-cidade">
+                    </div>
+                    <div class="form-group">
+                        <label for="cliente-estado">Estado</label>
+                        <input type="text" id="cliente-estado" maxlength="2">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalCliente()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE VENDA -->
+    <div id="modal-venda" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="fecharModalVenda()">&times;</span>
+            <h2>💰 Nova Venda</h2>
+            
+            <form id="form-venda" class="form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="venda-cliente">Cliente</label>
+                        <select id="venda-cliente">
+                            <option value="">Venda sem cadastro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="venda-pagamento">Forma de Pagamento</label>
+                        <select id="venda-pagamento">
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="Cartão Débito">Cartão Débito</option>
+                            <option value="Cartão Crédito">Cartão Crédito</option>
+                            <option value="PIX">PIX</option>
+                            <option value="Boleto">Boleto</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3 class="mt-20">Itens da Venda</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="venda-produto">Produto</label>
+                        <select id="venda-produto">
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="venda-quantidade">Quantidade</label>
+                        <input type="number" id="venda-quantidade" min="1" value="1">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button type="button" class="btn btn-success" onclick="adicionarItemVenda()">➕ Adicionar</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive mt-20">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Quantidade</th>
+                                <th>Preço Unit.</th>
+                                <th>Subtotal</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itens-venda-lista">
+                            <tr>
+                                <td colspan="5" class="text-center">Nenhum item adicionado</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-right"><strong>TOTAL:</strong></td>
+                                <td colspan="2"><strong id="venda-total">R$ 0,00</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="form-group mt-20">
+                    <label for="venda-observacoes">Observações</label>
+                    <textarea id="venda-observacoes" rows="3"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">Finalizar Venda</button>
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalVenda()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE DETALHES DA VENDA -->
+    <div id="modal-detalhes-venda" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModalDetalhes()">&times;</span>
+            <div id="conteudo-detalhes-venda"></div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Sistema de Controle de Estoque | Desenvolvido com Python + Flask</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/clientes-vendas.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/mascaras.js') }}"></script>
+</body>
+</html>
